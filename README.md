@@ -229,7 +229,7 @@ Then browse to `http://localhost:3002/`.
 
 ### Browsing other collections (Express only)
 
-Pass `collectionPattern` to let the UI switch between the live collection and other collections whose names match, for example archived jobs. Matching collections are read-only; requeue, delete and create stay on the live collection.
+Pass `collectionPattern` to let the UI switch between the live collection and other collections whose names match, for example archived jobs. Matching collections can be browsed and their jobs requeued (a requeue creates a new job in the live collection); delete and create stay on the live collection.
 
 ```js
 app.use("/dash", Agendash(agenda, {
