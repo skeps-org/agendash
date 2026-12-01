@@ -227,6 +227,18 @@ await fastify.listen(3002);
 
 Then browse to `http://localhost:3002/`.
 
+### Browsing other collections (Express only)
+
+Pass `collectionPattern` to let the UI switch between the live collection and other collections whose names match, for example archived jobs. Matching collections are read-only; requeue, delete and create stay on the live collection.
+
+```js
+app.use("/dash", Agendash(agenda, {
+  collectionPattern: /^agendaJobs_archive_\d{4}(_\d{2}){5}$/,
+}));
+```
+
+Without the option nothing changes. Other middlewares do not support this yet.
+
 ### Standalone usage
 
 Agendash comes with a standalone Express app which you can use like this:
