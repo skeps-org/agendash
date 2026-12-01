@@ -96,3 +96,57 @@ test.serial("POST /api/jobs/requeue should requeue the job", async (t) => {
   const count = await agenda._collection.count({}, null);
   t.is(count, 2);
 });
+
+const archiveName = "agendash-test-collection_archive_2026_01_01_00_00_00";
+const archiveApp = express();
+archiveApp.use(
+  "/",
+  require("../app")(agenda, {
+    collectionPattern: /^agendash-test-collection_archive_\d{4}(_\d{2}){5}$/,
+  })
+);
+const archiveRequest = supertest(archiveApp);
+
+test.serial("GET /api/collections lists live and matching archives", async (t) => {
+  const db = agenda._mdb.admin ? agenda._mdb : agenda._mdb.db;
+  await db.collection(archiveName).deleteMany({});
+  await db.collection(archiveName).insertOne({ name: "Archived Job" });
+
+  const response = await archiveRequest.get("/api/collections");
+
+  t.is(response.body.live, "agendash-test-collection");
+  t.deepEqual(response.body.collections, [
+    "agendash-test-collection",
+    archiveName,
+  ]);
+});
+
+test.serial("GET /api?collection= reads an archive as read-only", async (t) => {
+  const response = await archiveRequest.get(
+    `/api?limit=200&skip=0&collection=${archiveName}`
+  );
+
+  t.true(response.body.readOnly);
+  t.is(response.body.jobs.length, 1);
+  t.is(response.body.jobs[0].job.name, "Archived Job");
+});
+
+test.serial("GET /api rejects collections outside the pattern", async (t) => {
+  const response = await archiveRequest.get("/api?collection=system.users");
+  t.is(response.status, 400);
+
+  const noPattern = await request.get(`/api?collection=${archiveName}`);
+  t.is(noPattern.status, 400);
+});
+
+test.serial("mutations are rejected while an archive is selected", async (t) => {
+  const job = await agenda.create("Test Job", {}).schedule("in 4 minutes").save();
+
+  const response = await archiveRequest
+    .post("/api/jobs/delete")
+    .set("X-Agendash-Collection", archiveName)
+    .send({ jobIds: [job.attrs._id] });
+
+  t.is(response.status, 404);
+  t.is(await agenda._collection.count({}, null), 1);
+});

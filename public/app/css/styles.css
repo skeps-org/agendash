@@ -231,3 +231,12 @@ code {
   padding: 5px 0 0 0;
   border: none;
 }
+
+/* Archive collections are read-only: hide every mutating control. */
+.archive-view [data-target="#modalNewJob"],
+.archive-view [data-target="#modalDeleteSure"],
+.archive-view [data-target="#modalDeleteSureMulti"],
+.archive-view [data-target="#modalRequeueSure"],
+.archive-view [data-target="#modalRequeueSureMulti"] {
+  display: none !important;
+}
