@@ -139,7 +139,21 @@ test.serial("GET /api rejects collections outside the pattern", async (t) => {
   t.is(noPattern.status, 400);
 });
 
-test.serial("mutations are rejected while an archive is selected", async (t) => {
+test.serial("requeue from an archive creates a live job", async (t) => {
+  const db = agenda._mdb.admin ? agenda._mdb : agenda._mdb.db;
+  const [archived] = await db.collection(archiveName).find({}).toArray();
+
+  const response = await archiveRequest
+    .post("/api/jobs/requeue")
+    .set("X-Agendash-Collection", archiveName)
+    .send({ jobIds: [archived._id] });
+
+  t.is(response.status, 200);
+  t.is(await agenda._collection.count({ name: "Archived Job" }, null), 1);
+  t.is(await db.collection(archiveName).countDocuments({}), 1);
+});
+
+test.serial("delete is rejected while an archive is selected", async (t) => {
   const job = await agenda.create("Test Job", {}).schedule("in 4 minutes").save();
 
   const response = await archiveRequest
