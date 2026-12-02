@@ -210,6 +210,9 @@ const app = Vue.component("app", {
       object3
     ) {
       this.loading = true;
+      // Ignore responses from requests superseded by a newer one (e.g. a quick collection switch).
+      this._fetchSeq = (this._fetchSeq || 0) + 1;
+      const seq = this._fetchSeq;
       this.pagesize = this.pagesize === 0 ? parseInt(limit) : this.pagesize;
       this.refresh = parseFloat(refresh);
       const url = `api?limit=${limit}&job=${name}&skip=${skip}&property=${property}${
@@ -226,6 +229,7 @@ const app = Vue.component("app", {
         .then((result) => result.data)
         .then(
           (data) => {
+            if (seq !== this._fetchSeq) return;
             this.jobs = data.jobs;
             this.search = search;
             this.property = property;
@@ -242,6 +246,7 @@ const app = Vue.component("app", {
             this.readOnly = !!data.readOnly;
           },
           () => {
+            if (seq !== this._fetchSeq) return;
             this.loading = false;
             this.jobs = [];
           }
