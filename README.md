@@ -237,7 +237,7 @@ app.use("/dash", Agendash(agenda, {
 }));
 ```
 
-Without the option nothing changes. Other middlewares do not support this yet.
+Anchor the pattern (`^...$`): any collection whose name matches can be read and requeued from. Without the option nothing changes. Other middlewares do not support this yet.
 
 ### Standalone usage
 

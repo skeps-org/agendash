@@ -191,10 +191,19 @@ test.serial("requeue with a collection outside the pattern is rejected", async (
   const response = await archiveRequest
     .post("/api/jobs/requeue")
     .set("X-Agendash-Collection", "system.users")
-    .send({ jobIds: [] });
+    .send({ jobIds: ["000000000000000000000000"] });
 
   t.is(response.status, 404);
   t.regex(response.body.message, /Collection not allowed/);
+});
+
+test.serial("unexpected errors return a generic message without driver details", async (t) => {
+  const response = await archiveRequest
+    .post("/api/jobs/requeue")
+    .send({ jobIds: ["not-an-object-id"] });
+
+  t.is(response.status, 404);
+  t.deepEqual(response.body, { message: "Request failed" });
 });
 
 test.serial("delete is rejected while an archive is selected", async (t) => {
