@@ -231,3 +231,10 @@ code {
   padding: 5px 0 0 0;
   border: none;
 }
+
+/* Archive collections allow requeue only: hide delete and create. */
+.archive-view [data-target="#modalNewJob"],
+.archive-view [data-target="#modalDeleteSure"],
+.archive-view [data-target="#modalDeleteSureMulti"] {
+  display: none !important;
+}
